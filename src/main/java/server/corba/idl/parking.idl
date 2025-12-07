@@ -1,0 +1,125 @@
+module ParkingService {
+
+    // ============= ENUMS =============
+
+    enum SpotStatus {
+        AVAILABLE,
+        OCCUPIED,
+        RESERVED,
+        MAINTENANCE,
+        DISABLED
+    };
+
+    enum ReservationStatus {
+        ACTIVE,
+        COMPLETED,
+        CANCELLED,
+        EXPIRED
+    };
+
+    // ============= STRUCTURES =============
+
+    struct ParkingSpotData {
+        string spotId;
+        long level;
+        SpotStatus status;
+        string licensePlate;
+        string occupiedSince;
+    };
+
+    struct ReservationData {
+        string reservationId;
+        string userId;
+        string spotId;
+        string reservationTime;
+        string expiryTime;
+        ReservationStatus status;
+    };
+
+    struct CarData {
+        string licensePlate;
+        string spotId;
+        string entryTime;
+        string exitTime;
+        double fee;
+    };
+
+    struct StatisticsData {
+        long totalParked;
+        long availableSpots;
+        long occupiedSpots;
+        double dailyRevenue;
+    };
+
+    // ============= SEQUENCES (LISTES) =============
+
+    typedef sequence<ParkingSpotData> ParkingSpotList;
+    typedef sequence<ReservationData> ReservationList;
+    typedef sequence<CarData> CarList;
+
+    // ============= INTERFACE PARKING SERVICE =============
+
+    interface IParkingService {
+
+        // Obtenir les places disponibles
+        ParkingSpotList getAvailableSpots();
+
+        // Obtenir les places disponibles par niveau
+        ParkingSpotList getAvailableSpotsByLevel(in long level);
+
+        // Réserver une place
+        boolean reserveSpot(in string spotId, in string userId);
+
+        // Annuler une réservation
+        boolean cancelReservation(in string reservationId);
+
+        // Calculer les frais
+        double calculateFee(in long durationMinutes);
+
+        // Obtenir les réservations d'un utilisateur
+        ReservationList getUserReservations(in string userId);
+
+        // Check-in d'une voiture
+        boolean checkIn(in string licensePlate, in string spotId);
+
+        // Check-out d'une voiture
+        double checkOut(in string spotId);
+
+        // Traiter un paiement
+        boolean processPayment(in string userId, in double amount);
+    };
+
+    // ============= INTERFACE ADMIN SERVICE =============
+
+    interface IAdminService {
+
+        // Authentification admin
+        boolean authenticate(in string username, in string password);
+
+        // Obtenir les statistiques
+        StatisticsData getStatistics();
+
+        // Override manuel
+        boolean manualOverride(in string spotId, in string action);
+
+        // Exporter un rapport
+        string exportReport(in string date);
+
+        // Rechercher l'historique d'une voiture
+        CarList searchCarHistory(in string licensePlate);
+
+        // Obtenir toutes les places
+        ParkingSpotList getAllSpots();
+    };
+
+    // ============= INTERFACE SECURITY GATE =============
+
+    interface ISecurityGate {
+
+        // Vérifier une réservation
+        boolean verifyReservation(in string licensePlate, in string spotId);
+
+        // Obtenir les infos d'une place
+        ParkingSpotData getSpotInfo(in string spotId);
+    };
+};
